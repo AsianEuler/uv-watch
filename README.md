@@ -8,6 +8,7 @@ A very small web app for iPhone that shows the current UV index for your locatio
 - Fetches UV index from Open-Meteo.
 - Shows a large alert when UV index rises above 2.
 - Shows another large alert when UV index drops to 2 or below.
+- Sends a notification for both of those changes if notifications are enabled.
 - Refreshes while the app is open.
 
 ## Use On iPhone
@@ -16,11 +17,13 @@ A very small web app for iPhone that shows the current UV index for your locatio
 2. Open the hosted link in Safari.
 3. Tap Share.
 4. Tap Add to Home Screen.
-5. Open UV Watch from the Home Screen and allow location.
+5. Open UV Watch from the Home Screen.
+6. Tap Start UV Watch.
+7. Allow location and notifications.
 
 ## Important iPhone Limit
 
-This simple static app checks UV and shows big reminders while the app is open. A web app cannot reliably keep checking UV in the background after iOS suspends it. True lock-screen/background push reminders would need a small server.
+This simple static app checks UV and sends notifications while the app is open. A web app cannot reliably keep checking UV in the background after iOS suspends it. True lock-screen/background push reminders would need a small server and Web Push setup.
 
 ## Data Source
 

@@ -7,6 +7,7 @@ const uviValue = document.querySelector("#uviValue");
 const statusLabel = document.querySelector("#statusLabel");
 const updatedLabel = document.querySelector("#updatedLabel");
 const startButton = document.querySelector("#startButton");
+const notificationButton = document.querySelector("#notificationButton");
 const refreshButton = document.querySelector("#refreshButton");
 const noteLabel = document.querySelector("#noteLabel");
 const reminder = document.querySelector("#reminder");
@@ -21,6 +22,7 @@ let refreshTimer = null;
 let storedState = loadState();
 
 startButton.addEventListener("click", startWatching);
+notificationButton.addEventListener("click", () => requestNotifications({ showReadyMessage: true }));
 refreshButton.addEventListener("click", () => updateUvIndex(true));
 dismissReminder.addEventListener("click", hideReminder);
 
@@ -42,6 +44,8 @@ if (storedState.coordinates) {
   updateUvIndex(false);
 }
 
+updateNotificationButton();
+
 function startWatching() {
   if (!("geolocation" in navigator)) {
     setError("Location is not available on this browser.");
@@ -51,6 +55,10 @@ function startWatching() {
   startButton.disabled = true;
   startButton.textContent = "Finding location...";
   noteLabel.textContent = "Location pending";
+
+  if (notificationsAvailable() && Notification.permission === "default") {
+    requestNotifications({ showReadyMessage: false });
+  }
 
   watchId = navigator.geolocation.watchPosition(
     (position) => {
@@ -179,6 +187,7 @@ function handleThreshold(value) {
       title: "Protect now",
       text: `UV index is ${formatUv(value)}. Use sun protection.`
     });
+    sendNotification("UV above 2", `UV index is ${formatUv(value)}. Use sun protection.`, false);
   }
 
   if (riskState === "safe" && previousState === "high") {
@@ -188,6 +197,7 @@ function handleThreshold(value) {
       title: "2 or below",
       text: `UV index is now ${formatUv(value)}.`
     });
+    sendNotification("UV dropped to 2 or below", `UV index is now ${formatUv(value)}.`, true);
   }
 
   storedState.riskState = riskState;
@@ -211,6 +221,75 @@ function hideReminder() {
   if ("vibrate" in navigator) {
     navigator.vibrate(0);
   }
+}
+
+async function requestNotifications({ showReadyMessage = true } = {}) {
+  if (!notificationsAvailable()) {
+    noteLabel.textContent = "Notifications are not available in this browser.";
+    updateNotificationButton();
+    return;
+  }
+
+  const permission = await Notification.requestPermission();
+  updateNotificationButton();
+
+  if (permission === "granted") {
+    noteLabel.textContent = "Notifications enabled";
+    if (showReadyMessage) {
+      sendNotification("UV Watch ready", "I will notify you when UV crosses 2.", true);
+    }
+    return;
+  }
+
+  noteLabel.textContent = "Notifications are blocked. Enable them in iPhone settings if needed.";
+}
+
+async function sendNotification(title, body, safe) {
+  if (!notificationsAvailable() || Notification.permission !== "granted") {
+    return;
+  }
+
+  const options = {
+    body,
+    badge: "icons/icon.svg",
+    icon: "icons/icon.svg",
+    renotify: true,
+    requireInteraction: !safe,
+    tag: safe ? "uv-watch-safe" : "uv-watch-high"
+  };
+
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      await registration.showNotification(title, options);
+      return;
+    } catch {
+      // Fall back to a page notification below.
+    }
+  }
+
+  try {
+    new Notification(title, options);
+  } catch {
+    noteLabel.textContent = "Notification could not be shown.";
+  }
+}
+
+function notificationsAvailable() {
+  return "Notification" in window;
+}
+
+function updateNotificationButton() {
+  if (!notificationsAvailable()) {
+    notificationButton.hidden = true;
+    return;
+  }
+
+  notificationButton.hidden = false;
+  notificationButton.disabled = Notification.permission === "granted";
+  notificationButton.textContent = Notification.permission === "granted"
+    ? "Notifications On"
+    : "Enable Notifications";
 }
 
 function setError(message) {

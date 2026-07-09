@@ -1,4 +1,4 @@
-const cacheName = "uv-watch-v1";
+const cacheName = "uv-watch-v2";
 const files = [
   ".",
   "index.html",
@@ -23,5 +23,24 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   event.respondWith(
     caches.match(event.request).then((cached) => cached || fetch(event.request))
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({ includeUncontrolled: true, type: "window" }).then((clientList) => {
+      for (const client of clientList) {
+        if ("focus" in client) {
+          return client.focus();
+        }
+      }
+
+      if (clients.openWindow) {
+        return clients.openWindow("./");
+      }
+
+      return undefined;
+    })
   );
 });
