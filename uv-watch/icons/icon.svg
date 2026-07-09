@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="UV Watch icon">
-  <rect width="512" height="512" rx="96" fill="#fff7e8"/>
-  <circle cx="256" cy="230" r="94" fill="#f6b849"/>
-  <path d="M256 72v54M256 334v54M98 230h54M360 230h54M145 119l38 38M329 303l38 38M367 119l-38 38M183 303l-38 38" stroke="#b43d24" stroke-width="28" stroke-linecap="round"/>
-  <text x="256" y="445" text-anchor="middle" font-family="Arial, sans-serif" font-size="84" font-weight="800" fill="#181818">UV</text>
-</svg>
